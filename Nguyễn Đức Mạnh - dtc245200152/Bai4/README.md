@@ -77,15 +77,79 @@ Dùng **cả hai**, mỗi cái đúng chỗ:
 
 ## Kết quả chạy
 
+Output dưới đây là bản chạy thử thật ngày 04/12/2026 (.NET 10, Linux), dán nguyên văn từ hai terminal. Chạy trên Windows thì chỉ khác đường dẫn "Content root path".
+
+### EduSubmit GraphQL
+
+Terminal 1 – máy chủ: `dotnet run --project src/Submission.GraphqlApi --urls http://localhost:5000`
+
+```
+Using launch settings from src/Submission.GraphqlApi/Properties/launchSettings.json...
+Building...
+info: Microsoft.Hosting.Lifetime[14]
+      Now listening on: http://localhost:5000
+info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+info: Microsoft.Hosting.Lifetime[0]
+      Content root path: /home/user/cnttk23d/Nguyễn Đức Mạnh - dtc245200152/Bai4/GraphqlSubmissionSystem/src/Submission.GraphqlApi
+info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+```
+
+Terminal 2 – máy khách: `dotnet run --project src/Submission.GraphqlClient -- http://localhost:5000`
+
 ```
 Truy van gon cho danh sach bai tap
-{ "assignments": [ { "id": 1, "title": "Bai tap REST API", "isOpen": true }, ... 3 bai ] }
+----------------------------------
+{
+  "assignments": [
+    {
+      "id": 1,
+      "title": "Bai tap REST API",
+      "isOpen": true
+    },
+    {
+      "id": 2,
+      "title": "Bai tap SignalR",
+      "isOpen": true
+    },
+    {
+      "id": 3,
+      "title": "Bai tap GraphQL",
+      "isOpen": false
+    }
+  ]
+}
 
 Truy van cho bang dieu khien giang vien
-{ "assignments": [ { "id": 1, "title": "Bai tap REST API", "dueDate": "2026-03-15",
-                     "submissionCount": 2 }, ... ] }
+---------------------------------------
+{
+  "assignments": [
+    {
+      "id": 1,
+      "title": "Bai tap REST API",
+      "dueDate": "2026-03-15",
+      "submissionCount": 2
+    },
+    {
+      "id": 2,
+      "title": "Bai tap SignalR",
+      "dueDate": "2026-04-05",
+      "submissionCount": 1
+    },
+    {
+      "id": 3,
+      "title": "Bai tap GraphQL",
+      "dueDate": "2026-04-30",
+      "submissionCount": 0
+    }
+  ]
+}
 
 Truy van loi - truong khong ho tro
+----------------------------------
 Loi 400: Truong khong ho tro: score.
 
 So sanh kich thuoc phan hoi cho man hinh danh sach
@@ -94,11 +158,112 @@ GraphQL POST /graphql         : 189 byte (id, title, isOpen)
 GraphQL nhe hon REST 70%
 ```
 
+Ảnh chụp màn hình trên máy em:
+
+<!-- Dán ảnh chụp 2 terminal vào đây, ví dụ: ![EduSubmit](anhchup/edusubmit.png) -->
+
+### BookGraphql
+
+Terminal 1: `dotnet run --project src/BookGraphql.Api --urls http://localhost:5200`
+
+```
+Using launch settings from src/BookGraphql.Api/Properties/launchSettings.json...
+Building...
+info: Microsoft.Hosting.Lifetime[14]
+      Now listening on: http://localhost:5200
+info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+info: Microsoft.Hosting.Lifetime[0]
+      Content root path: /home/user/cnttk23d/Nguyễn Đức Mạnh - dtc245200152/Bai4/BookGraphql/src/BookGraphql.Api
+info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+```
+
+Terminal 2: `dotnet run --project src/BookGraphql.Client -- http://localhost:5200`
+
+```
+Truy van rut gon - chi can id va title
+--------------------------------------
+{
+  "books": [
+    {
+      "id": 1,
+      "title": "C# in Depth"
+    },
+    {
+      "id": 2,
+      "title": "Designing Data-Intensive Applications"
+    },
+    {
+      "id": 3,
+      "title": "Clean Code"
+    },
+    {
+      "id": 4,
+      "title": "Building Microservices"
+    },
+    {
+      "id": 5,
+      "title": "Learning GraphQL"
+    }
+  ]
+}
+
+Truy van day du - tat ca cac truong
+-----------------------------------
+{
+  "books": [
+    {
+      "id": 1,
+      "title": "C# in Depth",
+      "author": "Jon Skeet",
+      "year": 2019,
+      "genre": "Programming"
+    },
+    {
+      "id": 2,
+      "title": "Designing Data-Intensive Applications",
+      "author": "Martin Kleppmann",
+      "year": 2017,
+      "genre": "Architecture"
+    },
+    {
+      "id": 3,
+      "title": "Clean Code",
+      "author": "Robert C. Martin",
+      "year": 2008,
+      "genre": "Programming"
+    },
+    {
+      "id": 4,
+      "title": "Building Microservices",
+      "author": "Sam Newman",
+      "year": 2021,
+      "genre": "Architecture"
+    },
+    {
+      "id": 5,
+      "title": "Learning GraphQL",
+      "author": "Eve Porcello",
+      "year": 2018,
+      "genre": "Web"
+    }
+  ]
+}
+
+Truy van loi - yeu cau truong khong ho tro
+------------------------------------------
+Loi 400: Truong khong ho tro: price. Cac truong ho tro: id, title, author, year, genre
+```
+
+<!-- Dán ảnh chụp BookGraphql vào đây nếu có -->
+
 Số byte khác slide (596 và 207) vì hai lý do:
 - REST 630 byte thay vì 596: đã làm BT1 nên mỗi bài tập có thêm `"maxPoints":…`, và mô tả của bài 2, 3 do em tự đặt (slide để "...").
 - GraphQL 189 byte thay vì 207: bản này đã gắn `[JsonIgnore]` cho `HasErrors` như slide Bước 7 khuyên, nên phản hồi không còn khóa `,"hasErrors":false` (đúng 18 byte).
 
-(Chụp màn hình hai terminal và dán vào đây.)
 
 ## Phá thử
 
