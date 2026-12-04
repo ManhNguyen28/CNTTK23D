@@ -44,6 +44,7 @@ try
     await SendGraphqlQueryAsync(http, "Truy van gon cho danh sach bai tap", compactQuery);
     await SendGraphqlQueryAsync(http, "Truy van cho bang dieu khien giang vien", dashboardQuery);
     await SendGraphqlQueryAsync(http, "Truy van loi - truong khong ho tro", invalidQuery);
+    await CompareResponseSizesAsync(http, compactQuery);
 }
 catch (HttpRequestException ex)
 {
@@ -71,6 +72,22 @@ static async Task SendGraphqlQueryAsync(HttpClient http, string title, string qu
 
     Console.WriteLine(JsonSerializer.Serialize(body?.Data,
         new JsonSerializerOptions { WriteIndented = true }));
+}
+
+// Buoc 7: do kich thuoc phan hoi cho cung man hinh danh sach
+static async Task CompareResponseSizesAsync(HttpClient http, string compactQuery)
+{
+    var restBytes = (await http.GetByteArrayAsync("/api/assignments")).Length;
+
+    var graphqlResponse = await http.PostAsJsonAsync("/graphql", new GraphqlRequest(compactQuery));
+    var graphqlBytes = (await graphqlResponse.Content.ReadAsByteArrayAsync()).Length;
+
+    Console.WriteLine();
+    Console.WriteLine("So sanh kich thuoc phan hoi cho man hinh danh sach");
+    Console.WriteLine($"REST    GET /api/assignments : {restBytes} byte (du moi truong)");
+    Console.WriteLine($"GraphQL POST /graphql         : {graphqlBytes} byte (id, title, isOpen)");
+    if (restBytes > 0)
+        Console.WriteLine($"GraphQL nhe hon REST {100 - graphqlBytes * 100 / restBytes}%");
 }
 
 record GraphqlRequest(string Query);

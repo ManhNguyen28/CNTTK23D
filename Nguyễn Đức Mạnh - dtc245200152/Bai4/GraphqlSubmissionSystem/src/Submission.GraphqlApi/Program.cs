@@ -1,6 +1,7 @@
 // Bai 4 - EduSubmit GraphQL (Phan 3)
 // Mot ung dung ASP.NET Core, cong 5000:
 //   GET  /                 -> thong tin dich vu
+//   GET  /api/assignments  -> REST, tra du moi truong (de so sanh byte)
 //   POST /graphql          -> GraphQL toi gian, may khach tu chon truong
 
 var builder = WebApplication.CreateBuilder(args);
@@ -30,8 +31,12 @@ var executor = new SimpleGraphqlExecutor(assignments);
 app.MapGet("/", () => Results.Ok(new
 {
     service = "EduSubmit.GraphqlApi",
-    graphqlEndpoint = "/graphql"
+    graphqlEndpoint = "/graphql",
+    restEndpoint = "/api/assignments"
 }));
+
+// REST kieu Bai 2: may chu quyet dinh hinh dang, tra ca mang submissions
+app.MapGet("/api/assignments", () => Results.Ok(assignments));
 
 // GraphQL: mot diem cuoi duy nhat nhan moi truy van
 app.MapPost("/graphql", (GraphqlRequest request) =>
