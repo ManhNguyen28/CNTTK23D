@@ -1,0 +1,43 @@
+# Bai 4 - Phan 2 - BookGraphql
+# Chay Api truoc:  dotnet run --project src/BookGraphql.Api --urls http://localhost:5200
+
+@host = http://localhost:5200
+
+### Ca 1: GET / -> 200
+GET {{host}}/
+
+### Ca 2: id, title -> 200
+POST {{host}}/graphql
+Content-Type: application/json
+
+{ "query": "query { books { id title } }" }
+
+### Ca 3: du 5 truong -> 200
+POST {{host}}/graphql
+Content-Type: application/json
+
+{ "query": "query { books { id title author year genre } }" }
+
+### Ca 4: truong price -> 400
+POST {{host}}/graphql
+Content-Type: application/json
+
+{ "query": "query { books { title price } }" }
+
+### Ca 5: rong -> 400
+POST {{host}}/graphql
+Content-Type: application/json
+
+{ "query": "" }
+
+### Ca 6: sai hoa thuong Title -> 400
+POST {{host}}/graphql
+Content-Type: application/json
+
+{ "query": "{ books { Title } }" }
+
+### Ca 7: argument chua ho tro -> 400 "Truy van can co dang..."
+POST {{host}}/graphql
+Content-Type: application/json
+
+{ "query": "{ book(id: 3) { title } }" }
