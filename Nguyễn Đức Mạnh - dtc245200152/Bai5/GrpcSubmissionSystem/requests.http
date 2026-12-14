@@ -1,0 +1,74 @@
+### Bai 5 - EduSubmit gRPC: thu phan REST o cong 5000
+### (REST Client khong gui duoc gRPC; phan gRPC thu bang Submission.GrpcClient)
+### Chay truoc: cua so 1 Grading.GrpcService (5101), cua so 2 Submission.GrpcApi (5000)
+@api = http://localhost:5000
+
+### 1. Kiem tra API dang chay -> 200
+GET {{api}}/
+
+### 2. Nop bai dung -> 200, score 8, grader = Grading.GrpcService
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "gRPC dung hop dong .proto de tao client stub va server stub."
+}
+
+### 3. Cau tra loi ngan (duoi 12 ky tu) -> 200, score 3
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 2,
+  "studentId": "SV001",
+  "answerText": "ok"
+}
+
+### 4. Cau tra loi dai (tu 80 ky tu sau Trim) -> 200, score 10
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 3,
+  "studentId": "SV002",
+  "answerText": "gRPC chay tren HTTP/2, dung Protocol Buffers lam hop dong va sinh ma client stub, server stub tu dong."
+}
+
+### 5. Thieu answerText -> 400 (code giao trinh bi 500 ArgumentNullException)
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 2,
+  "studentId": "SV002"
+}
+
+### 6. JSON hong -> 400
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{ "assignmentId": 2,
+
+### 7. Thieu Content-Type -> 415
+POST {{api}}/api/submissions
+
+{ "assignmentId": 1, "studentId": "SV001", "answerText": "abc" }
+
+### 8. Sai phuong thuc GET -> 405
+GET {{api}}/api/submissions
+
+### 9. BT1 qua REST: lich su cham cua SV001 -> 200, danh sach
+GET {{api}}/api/students/SV001/history
+
+### 10. Ca tat dich vu cham: dung cua so 1 (Ctrl+C) roi gui lai ca 2
+###     -> 503 "Dich vu cham bai khong phan hoi", detail "gRPC Unavailable: Error connecting to subchannel."
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "Gui khi Grading.GrpcService da tat."
+}
