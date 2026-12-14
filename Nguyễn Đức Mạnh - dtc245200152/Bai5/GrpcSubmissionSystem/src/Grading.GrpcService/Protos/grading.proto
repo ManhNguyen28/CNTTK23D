@@ -1,0 +1,46 @@
+syntax = "proto3";
+
+option csharp_namespace = "EduSubmit.Grpc";
+
+package edusubmit.grading;
+
+// Dich vu cham bai noi bo cua EduSubmit
+service GradingService {
+  // Cham mot bai nop (unary) - Ma nguon 5.5
+  rpc GradeSubmission (GradeSubmissionRequest) returns (GradeSubmissionReply);
+  // BT1: lich su cham cua mot sinh vien (unary, tra danh sach)
+  rpc GetSubmissionHistory (HistoryRequest) returns (HistoryReply);
+}
+
+message GradeSubmissionRequest {
+  int32 submission_id = 1;
+  int32 assignment_id = 2;
+  string student_id = 3;
+  string answer_text = 4;
+}
+
+message GradeSubmissionReply {
+  int32 submission_id = 1;
+  int32 score = 2;
+  string feedback = 3;
+  string grader = 4;
+}
+
+// BT1: dung ten va SO THU TU nhu de bai
+message HistoryRequest {
+  string student_id = 1;
+}
+
+message HistoryReply {
+  string student_id = 1;
+  repeated GradeRecord records = 2;
+}
+
+message GradeRecord {
+  int32 submission_id = 1;
+  int32 assignment_id = 2;
+  string student_id = 3;
+  int32 score = 4;
+  string feedback = 5;
+  string graded_at = 6;
+}
