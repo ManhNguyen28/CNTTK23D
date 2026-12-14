@@ -1,0 +1,35 @@
+syntax = "proto3";
+
+option csharp_namespace = "CalcGrpc";
+
+package calc;
+
+// Dich vu may tinh: 4 phep tinh unary + 1 thu tuc server streaming
+service Calculator {
+  rpc Add (CalcRequest) returns (CalcReply);
+  rpc Subtract (CalcRequest) returns (CalcReply);
+  rpc Multiply (CalcRequest) returns (CalcReply);
+  rpc Divide (CalcRequest) returns (CalcReply);
+  // Server streaming: mot yeu cau, may chu gui ve nhieu dong
+  rpc MultiplicationTable (TableRequest) returns (stream TableRow);
+}
+
+// Hai toan hang; so 1, 2 la so thu tu truong tren day, khong duoc doi
+message CalcRequest {
+  double a = 1;
+  double b = 2;
+}
+
+message CalcReply {
+  double result = 1;
+}
+
+message TableRequest {
+  int32 number = 1;
+  int32 delay_ms = 2;
+}
+
+message TableRow {
+  int32 step = 1;
+  string line = 2;
+}
