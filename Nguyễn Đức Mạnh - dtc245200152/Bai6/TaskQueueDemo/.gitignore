@@ -1,0 +1,10 @@
+# .NET
+bin/
+obj/
+.vs/
+.vscode/
+*.user
+*.suo
+*.swp
+TestResults/
+*.log
