@@ -1,0 +1,89 @@
+### Bài 6 - EduSubmit qua hàng đợi RabbitMQ
+# Chạy trước: RabbitMQ (docker), Submission.Api (cổng 5000), Grading.Worker bật hoặc tắt tùy ca.
+@api = http://localhost:5000
+
+### 1. Kiểm tra API đang chạy
+# Mong đợi: 200, JSON có "service" và "queue":"edusubmit.grading.jobs"
+GET {{api}}/
+
+### 2. Nộp bài đúng
+# Mong đợi: 202 Accepted, header Location: /api/submissions/1001, body {"submissionId":1001,"status":"Processing","statusUrl":"/api/submissions/1001"}; hàng đợi Ready tăng 1 nếu worker đang tắt
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "Hang doi tach ben gui va ben nhan ve thoi gian."
+}
+
+### 3. Hỏi trạng thái theo statusUrl
+# Mong đợi: 200 {"submissionId":1001,"status":"Processing"} (Bài 6 là hàng đợi một chiều, chưa có vòng phản hồi)
+GET {{api}}/api/submissions/1001
+
+### 4. Mã bài không tồn tại
+# Mong đợi: 404 Not Found
+GET {{api}}/api/submissions/9999
+
+### 5. Thiếu answerText (ca phá thử PT1)
+# Mong đợi: 202 (API không kiểm tra), worker in "LOI khi cham ... NullReferenceException", trang 15672 thấy Unacked 1 kẹt
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV002"
+}
+
+### 6. JSON hỏng
+# Mong đợi: 400 Bad Request (Minimal API không đọc được body), hàng đợi không đổi
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{ abc
+
+### 7. BT1: priority 3 (khẩn)
+# Mong đợi: 202; log worker in "priority=3"
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 2,
+  "studentId": "SV004",
+  "answerText": "Bai khan, can cham truoc.",
+  "priority": 3
+}
+
+### 8. BT1: priority 9 (sai)
+# Mong đợi: 400 {"error":"priority chi nhan 1 (thuong), 2 (cao), 3 (khan)."}, không vào hàng đợi
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 2,
+  "studentId": "SV003",
+  "answerText": "Bai lam co do uu tien sai.",
+  "priority": 9
+}
+
+### 9. BT1: máy khách cũ không gửi priority
+# Mong đợi: 202, worker in "priority=1" (giá trị mặc định)
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV005",
+  "answerText": "May khach cu khong biet truong priority."
+}
+
+### 10. Ca tắt RabbitMQ (PT2): chạy "docker stop edusubmit-rabbitmq" rồi gửi request này
+# Mong đợi: 500, log API có RabbitMQ.Client.Exceptions.BrokerUnreachableException (API phụ thuộc broker)
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV900",
+  "answerText": "Broker dang tat thi sao?"
+}
